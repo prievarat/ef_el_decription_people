@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Describing People - Builder</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* --- DESIGN BRIEF VARIABLES --- */
+        :root {
+            /* Warm, friendly school UI colors */
+            --primary-300: #F9C97A;
+            --primary-500: #F4A329;
+            --secondary-300: #7EDAD6;
+            --secondary-500: #2BB6B4;
+            --bg: #FFF7F2;
+            --surface: #FFFFFF;
+            --border: #E6E9EF;
+            --text: #1F2937;
+            --text-muted: #6B7280;
+            --success: #2F9E44;
+            
+            /* Typography */
+            --font-main: 'Inter', system-ui, sans-serif;
+            --font-heading: 'Nunito', system-ui, sans-serif;
+        }
+
+        /* --- GLOBAL STYLES --- */
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* --- UI COMPONENTS --- */
+        .card {
+            background-color: var(--surface);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            max-width: 700px;
+            width: 100%;
+            border: 2px solid var(--border);
+        }
+
+        h1 {
+            font-family: var(--font-heading);
+            color: var(--primary-500);
+            font-size: 24px;
+            margin-top: 0;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 16px;
+        }
+
+        /* The interactive paragraph container */
+        .text-builder {
+            font-size: 18px;
+            line-height: 2.8; /* Extra line height to accommodate dropdown pills */
+            color: var(--text);
+        }
+
+        /* Styling the inline dropdowns (Gap-fills) */
+        select.gap-fill {
+            appearance: none; /* Removes default OS styling */
+            -webkit-appearance: none;
+            background-color: var(--bg);
+            border: 2px dashed var(--secondary-300);
+            border-radius: 9999px; /* Pill shape */
+            padding: 4px 32px 4px 16px;
+            font-family: var(--font-main);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--secondary-500);
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s ease;
+            /* Custom dropdown arrow */
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232BB6B4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+        }
+
+        /* Hover effect for interactivity */
+        select.gap-fill:hover {
+            border-color: var(--secondary-500);
+            background-color: var(--surface);
+        }
+
+        /* State change when a student selects an option */
+        select.gap-fill.filled {
+            border-style: solid;
+            background-color: var(--secondary-300);
+            color: #0F766E; /* Darker text for contrast */
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F766E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        }
+
+        /* --- BUTTON STYLES --- */
+        .actions {
+            margin-top: 3rem;
+            display: flex;
+            justify-content: center;
+            border-top: 2px solid var(--border);
+            padding-top: 1.5rem;
+        }
+
+        .btn-primary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: 9999px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            font-family: var(--font-main);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-300);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Simple toast notification */
+        #toast {
+            visibility: hidden;
+            min-width: 200px;
+            background-color: var(--success);
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 12px;
+            position: fixed;
+            z-index: 1;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Profile Builder</h1>
+        <div class="subtitle">Select the correct features to describe the person.</div>
+
+        <div class="text-builder" id="description-text">
+            This person is 
+            <select class="gap-fill" onchange="checkFilled(this)">
+                <option value="" disabled selected>choose age...</option>
+                <option value="in his/her teens">in his/her teens</option>
+                <option value="in his/her 20s">in his/her 20s</option>
+                <option value="in his/her 30s">in his/her 30s</option>
+                <option value="in his/her 40s">in his/her 40s</option>
+                <option value="in his/her 50s">in his/her 50s</option>
+                <option value="elderly">elderly</option>
+            </select>. 
+            
+            He/She is 
+            <select class="gap-fill" onchange="checkFilled(this)">
+                <option value="" disabled selected>choose height...</option>
+                <option value="tall">tall</option>
+                <option value="short">short</option>
+                <option value="of medium height">of medium height</option>
+                <option value="very tall">very tall</option>
+                <option value="quite short">quite short</option>
+            </select> 
+            
+            and 
+            <select class="gap-fill" onchange="checkFilled(this)">
+                <option value="" disabled selected>choose build...</option>
+                <option value="slim">slim</option>
+                <option value="thin">thin</option>
+                <option value="well-built">well-built</option>
+                <option value="overweight">overweight</option>
+                <option value="athletic">athletic</option>
+            </select>.
+            
+            <br><br>
+
+            He/She has 
+            <select class="gap-fill" onchange="checkFilled(this)">
+                <option value="" disabled selected>choose face...</option>
+                <option value="an oval face">an oval face</option>
+                <option value="a square face">a square face</option>
+                <option value="a round face">a round face</option>
+            </select> 
+            
+            with 
+            <select class="gap-fill" onchange="checkFilled(this)">
+                <option value="" disabled selected>choose features...</option>
+                <option value="wrinkles">wrinkles</option>
+                <option value="a moustache">a moustache</option>
+                <option value="a beard">a beard</option>
+                <option value="a mole">a mole</option>
+                <option value="freckles">freckles</option>
+                <option value="a scar">a scar</option>
+                <option value="long eyelashes">long eyelashes</option>
+            </select>. 
+            
+            Additionally, he/she has 
+            <select class="gap-fill" onchange="checkFilled(this)">
+                <option value="" disabled selected>choose eyes...</option>
+                <option value="blue eyes">blue eyes</option>
+                <option value="brown eyes">brown eyes</option>
+                <option value="green eyes">green eyes</option>
+                <option value="dark eyes">dark eyes</option>
+            </select> 
+            
+            and 
+            <select class="gap-fill" onchange="checkFilled(this)">
+                <option value="" disabled selected>choose hair...</option>
+                <option value="cropped hair">cropped hair</option>
+                <option value="spiky hair">spiky hair</option>
+                <option value="straight hair">straight hair</option>
+                <option value="wavy hair">wavy hair</option>
+                <option value="curly hair">curly hair</option>
+                <option value="shoulder-length hair">shoulder-length hair</option>
+                <option value="bald">bald</option>
+            </select>.
+        </div>
+
+        <div class="actions">
+            <button class="btn-primary" onclick="copyDescription()">
+                <i data-lucide="copy"></i> Copy Description
+            </button>
+        </div>
+    </div>
+
+    <div id="toast">Copied to clipboard!</div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // --- INTERACTION LOGIC ---
+        
+        /**
+         * Adds a 'filled' class to the select element once an option is chosen.
+         * This gives the user visual feedback that the gap has been successfully filled.
+         */
+        function checkFilled(selectElement) {
+            if (selectElement.value !== "") {
+                selectElement.classList.add('filled');
+            } else {
+                selectElement.classList.remove('filled');
+            }
+        }
+
+        /**
+         * Extracts the text from the builder, replacing the <select> elements 
+         * with the actual values chosen by the user, and copies it to the clipboard.
+         */
+        function copyDescription() {
+            const container = document.getElementById('description-text');
+            let finalString = "";
+
+            // Loop through all child nodes of the text container
+            container.childNodes.forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    // It's plain text, clean up extra whitespace
+                    finalString += node.textContent.replace(/\s+/g, ' ');
+                } else if (node.nodeName === 'SELECT') {
+                    // It's a dropdown, grab the selected value (or placeholders if empty)
+                    let val = node.value;
+                    if (!val) {
+                        val = "___"; // Placeholder for unselected items
+                    }
+                    finalString += val;
+                } else if (node.nodeName === 'BR') {
+                    // Add a space for line breaks so the copied text flows well
+                    finalString += " ";
+                }
+            });
+
+            // Clean up the final string and copy to clipboard
+            finalString = finalString.trim();
+            
+            navigator.clipboard.writeText(finalString).then(() => {
+                showToast();
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                alert("Failed to copy. Please try manually.");
+            });
+        }
+
+        /**
+         * Shows a temporary toast notification to confirm the copy action.
+         */
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+    </script>
+</body>
+</html>
